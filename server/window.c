@@ -1406,7 +1406,14 @@ static struct region *clip_pixel_format_children( struct window *parent, struct 
         offset_region( clip, offset_x, offset_y );
         if (!intersect_region( clip, clip, parent_clip )) break;
         if (!union_region( region, region, clip )) break;
-        if (!(ptr->paint_flags & (PAINT_HAS_PIXEL_FORMAT | PAINT_PIXEL_FORMAT_CHILD))) continue;
+
+        /* children owned by another process draw directly to the screen, the surface must not overwrite them */
+        if (!is_desktop_window( parent ) && ptr->thread && parent->thread &&
+            ptr->thread->process != parent->thread->process)
+        {
+            if (!subtract_region( region, region, clip )) break;
+            continue;
+        }
 
         /* subtract the client rect if it uses a custom pixel format */
         set_region_rect( clip, &ptr->client_rect );
