@@ -2764,6 +2764,12 @@ static void test_scene(void)
     ok(hr == S_OK, "Got hr %#lx.\n", hr);
     hr = IDirect3DDevice9_StretchRect(device, backBuffer, &rect, rt, NULL, 0);
     ok(hr == S_OK, "Got hr %#lx.\n", hr);
+    hr = IDirect3DDevice9_StretchRect(device, surface1, NULL, NULL, NULL, 0);
+    ok(hr == D3DERR_INVALIDCALL, "Got hr %#lx.\n", hr);
+    hr = IDirect3DDevice9_StretchRect(device, NULL, NULL, surface2, NULL, 0);
+    ok(hr == D3DERR_INVALIDCALL, "Got hr %#lx.\n", hr);
+    hr = IDirect3DDevice9_StretchRect(device, NULL, NULL, NULL, NULL, 0);
+    ok(hr == D3DERR_INVALIDCALL, "Got hr %#lx.\n", hr);
     if (0) /* Disabled for now because it crashes in wine */
     {
         HRESULT expected = caps.DevCaps2 & D3DDEVCAPS2_CAN_STRETCHRECT_FROM_TEXTURES ? D3D_OK : D3DERR_INVALIDCALL;
