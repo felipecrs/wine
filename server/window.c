@@ -1406,7 +1406,14 @@ static struct region *clip_pixel_format_children( struct window *parent, struct 
         offset_region( clip, offset_x, offset_y );
         if (!intersect_region( clip, clip, parent_clip )) break;
         if (!union_region( region, region, clip )) break;
-        if (!(ptr->paint_flags & (PAINT_HAS_PIXEL_FORMAT | PAINT_PIXEL_FORMAT_CHILD))) continue;
+
+        /* children owned by another process draw directly to the screen, the surface must not overwrite them */
+        if (!is_desktop_window( parent ) && ptr->thread && parent->thread &&
+            ptr->thread->process != parent->thread->process)
+        {
+            if (!subtract_region( region, region, clip )) break;
+            continue;
+        }
 
         /* subtract the client rect if it uses a custom pixel format */
         set_region_rect( clip, &ptr->client_rect );
@@ -2876,7 +2883,13 @@ DECL_HANDLER(set_window_pos)
     reply->new_ex_style = win->shared->info.style.ex;
 
     top = get_top_clipping_window( win );
-    if (is_window_visible( top ) && (top->paint_flags & PAINT_HAS_SURFACE)) reply->surface_win = top->handle;
+    if (is_window_visible( top ) && (top->paint_flags & PAINT_HAS_SURFACE))
+    {
+        reply->surface_win = top->handle;
+        /* only the process owning the surface can update its clip region */
+        if (top->thread && top->thread->process != current->process)
+            post_message( top->handle, WM_WINE_UPDATE_SURFACE_REGION, 0, 0 );
+    }
 }
 
 
