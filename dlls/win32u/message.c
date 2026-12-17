@@ -3441,6 +3441,8 @@ static DWORD wait_message( DWORD count, const HANDLE *handles, DWORD timeout, DW
         params.restore = TRUE;
     }
 
+    /* flush what the driver may have buffered (direct window drawing) before sleeping */
+    if (!check_internal_bits( QS_DRIVER )) user_driver->pProcessEvents( 0 );
     process_driver_events( QS_ALLINPUT, wake_mask, changed_mask );
     if (!(changed_mask & QS_SMRESULT) && (event = get_user_thread_info()->idle_event)) NtSetEvent( event, NULL );
 
