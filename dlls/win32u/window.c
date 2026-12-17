@@ -2147,7 +2147,7 @@ static NTSTATUS get_window_region( HWND hwnd, BOOL surface, HRGN *region, RECT *
 /***********************************************************************
  *           update_surface_region
  */
-static void update_surface_region( HWND hwnd )
+void update_surface_region( HWND hwnd )
 {
     WND *win = get_win_ptr( hwnd );
     HRGN region, shape = 0;

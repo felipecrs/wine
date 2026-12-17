@@ -2876,7 +2876,13 @@ DECL_HANDLER(set_window_pos)
     reply->new_ex_style = win->shared->info.style.ex;
 
     top = get_top_clipping_window( win );
-    if (is_window_visible( top ) && (top->paint_flags & PAINT_HAS_SURFACE)) reply->surface_win = top->handle;
+    if (is_window_visible( top ) && (top->paint_flags & PAINT_HAS_SURFACE))
+    {
+        reply->surface_win = top->handle;
+        /* only the process owning the surface can update its clip region */
+        if (top->thread && top->thread->process != current->process)
+            post_message( top->handle, WM_WINE_UPDATE_SURFACE_REGION, 0, 0 );
+    }
 }
 
 
