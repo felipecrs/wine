@@ -5017,8 +5017,9 @@ UINT WINAPI NtUserArrangeIconicWindows( HWND parent )
  */
 void update_window_state( HWND hwnd )
 {
+    /* no SWP_NOREDRAW: a surface rect cropped to the virtual screen can grow without the window changing */
     static const UINT swp_flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOCLIENTSIZE | SWP_NOCLIENTMOVE |
-                                  SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW;
+                                  SWP_NOZORDER | SWP_NOACTIVATE;
     UINT context;
     RECT valid_rects[2], surface_rect;
     struct window_surface *surface;
