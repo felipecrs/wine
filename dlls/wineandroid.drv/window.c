@@ -938,7 +938,7 @@ LRESULT ANDROID_DesktopWindowProc( HWND hwnd, UINT msg, WPARAM wp, LPARAM lp )
  */
 BOOL ANDROID_ProcessEvents( DWORD mask )
 {
-    if (GetCurrentThreadId() == desktop_tid)
+    if (mask && GetCurrentThreadId() == desktop_tid)
     {
         /* don't process nested events */
         if (current_event) mask = 0;

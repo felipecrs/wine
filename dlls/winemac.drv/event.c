@@ -377,7 +377,7 @@ BOOL macdrv_ProcessEvents(DWORD mask)
 
     TRACE("mask %x\n", mask);
 
-    if (!data) return FALSE;
+    if (!data || !mask) return FALSE;
 
     if (data->current_event && data->current_event->type != QUERY_EVENT &&
         data->current_event->type != QUERY_EVENT_NO_PREEMPT_WAIT &&

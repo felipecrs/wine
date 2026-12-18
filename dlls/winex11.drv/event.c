@@ -371,6 +371,12 @@ BOOL X11DRV_ProcessEvents( DWORD mask )
     XEvent event;
     int count;
 
+    if (!mask)  /* nothing to process, only send the pending drawing requests without reading the event queue */
+    {
+        XFlush( gdi_display );
+        return FALSE;
+    }
+
     if (!data) return FALSE;
     if (data->current_event) mask = 0;  /* don't process nested events */
 
