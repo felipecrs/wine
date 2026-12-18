@@ -47,6 +47,14 @@ void wined3d_swapchain_cleanup(struct wined3d_swapchain *swapchain)
 
     TRACE("Destroying swapchain %p.\n", swapchain);
 
+    /* Contexts keep a weak pointer to the swapchain they were last used with.
+     * The command stream is idle here, make sure nothing uses it afterwards. */
+    for (i = 0; i < swapchain->device->context_count; ++i)
+    {
+        if (swapchain->device->contexts[i]->swapchain == swapchain)
+            swapchain->device->contexts[i]->swapchain = NULL;
+    }
+
     wined3d_swapchain_state_cleanup(&swapchain->state);
     wined3d_swapchain_set_gamma_ramp(swapchain, 0, &swapchain->orig_gamma);
 
