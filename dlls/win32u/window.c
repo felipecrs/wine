@@ -5017,12 +5017,12 @@ UINT WINAPI NtUserArrangeIconicWindows( HWND parent )
  */
 void update_window_state( HWND hwnd )
 {
-    static const UINT swp_flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOCLIENTSIZE | SWP_NOCLIENTMOVE |
-                                  SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW;
-    UINT context;
+    UINT context, swp_flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOCLIENTSIZE | SWP_NOCLIENTMOVE |
+                              SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOREDRAW;
     RECT valid_rects[2], surface_rect;
     struct window_surface *surface;
     struct window_rects new_rects;
+    WND *win;
 
     if (!is_current_thread_window( hwnd ))
     {
@@ -5035,6 +5035,16 @@ void update_window_state( HWND hwnd )
     valid_rects[0] = valid_rects[1] = new_rects.client;
 
     surface = get_window_surface( hwnd, swp_flags, FALSE, &new_rects, &surface_rect );
+
+    /* a surface cropped to the virtual screen can grow without the window changing, repaint what it uncovers */
+    if ((win = get_win_ptr( hwnd )) && win != WND_DESKTOP && win != WND_OTHER_PROCESS)
+    {
+        struct window_surface *old = win->surface;
+        if (old && surface && old != surface && old != &dummy_surface && surface != &dummy_surface &&
+            !EqualRect( &old->rect, &surface->rect )) swp_flags &= ~SWP_NOREDRAW;
+        release_win_ptr( win );
+    }
+
     apply_window_pos( hwnd, 0, swp_flags, surface, &new_rects, valid_rects );
     if (surface) window_surface_release( surface );
 
